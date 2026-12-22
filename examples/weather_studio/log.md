@@ -1,0 +1,29 @@
+- 2026-12-22 16:37:30 | Alice | - | job created | #67bc26f49574271e2996
+- 2026-12-22 16:37:30 | Alice | - | reviewer appointed: Dana | #ca7e6e9d9776228416af
+- 2026-12-22 16:37:33 | Alice | PODIUM | task created for Alice | #7afd68ef0268dc069cc7
+- 2026-12-22 16:37:33 | Alice | DESK | task created for Alice | #9035c347759d8f2547f8
+- 2026-12-22 16:37:34 | Alice | WALL | task created for Ben | #39f125f7ce675dd9358a
+- 2026-12-22 16:37:34 | Alice | SCREEN | task created for Ben | #eabecbcdf36ab6e98c25
+- 2026-12-22 16:37:34 | Alice | PANELS | task created for Chloe | #4a532057cb50db71c752
+- 2026-12-22 16:37:34 | Alice | GLOBE | task created for Chloe | #16489b5922cc8ddecc67
+- 2026-12-22 16:37:34 | Alice | - | released 6 tasks (waiting -> open), base signed (4 files) | #ec4ab29ad775cadb50f9
+- 2026-12-22 16:37:35 | Alice | PODIUM | open -> working | #73b3b16ef27b497c3c84
+- 2026-12-22 16:37:38 | Alice | PODIUM | working -> done / Disc r 2.38 m with a glowing white rim out to r 2.5 m; the red line and the dark center rise 5 mm above Z=0.2 (within tolerance), the desk stands on them. | #7faa362a27df8e5709f4
+- 2026-12-22 16:37:40 | Alice | DESK | open -> working | #152c17caa16c886654ef
+- 2026-12-22 16:37:43 | Alice | DESK | working -> done / Desk 2.0 x 0.8 x 1.0 m at Z=0.2; red accent front left, white glowing line under the top and on the front. | #36c55e4b37a43776dd0a
+- 2026-12-22 16:37:45 | Ben | WALL | open -> working | #3d228a509a7d4129acac
+- 2026-12-22 16:37:48 | Ben | WALL | working -> done / Front face at Y=2.7; the middle X -2..2 is a flat area for the screen, 3+3 vertical panels (BLUE_MID) with glowing lines in the grooves on the sides. | #2792cf1af3b3d0726d2d
+- 2026-12-22 16:37:50 | Ben | SCREEN | open -> working | #a036834c9a87286b31b1
+- 2026-12-22 16:37:53 | Ben | SCREEN | working -> done / Back at Y=2.7, the glowing frame comes forward to Y=2.5; the map is a simplified outline (LIGHT_BLUE), sun top left, cloud top right. | #50fdeee604c659091786
+- 2026-12-22 16:37:55 | Chloe | PANELS | open -> working | #099e1bc8c408fb2a3ecb
+- 2026-12-22 16:37:58 | Chloe | PANELS | working -> done / Three panels 0.32 x 2.38 m in black frames on a metal foot; the glowing faces point at -Y (the rules did not say, so I kept them square to the camera). | #2fb391434e6e08ddaa07
+- 2026-12-22 16:38:00 | Chloe | GLOBE | open -> working | #40313175cb6027276725
+- 2026-12-22 16:38:03 | Chloe | GLOBE | working -> done / Sphere is BLUE_MID, the land is 5 separate objects (WHITE) raised 5 mm above the surface; white base, metal holder, red accent ring. | #60ccba44d94378601374
+- 2026-12-22 16:38:05 | Dana | PODIUM | review: ok / Radius, height, white rim and red line match the task; all 8 box corners in frame; palette only. | #4e29bf57b7f3a9907bcf
+- 2026-12-22 16:38:05 | Dana | DESK | review: ok / Blue body, white top, red accent and front light line present; stands on the podium, inside its box. | #a7ecc4385d81f99b38ec
+- 2026-12-22 16:38:06 | Dana | WALL | review: ok / 8 x 3.5 m, panels and light lines as asked, flat middle left free for the screen. | #639993c564f2caae56a2
+- 2026-12-22 16:38:06 | Dana | SCREEN | review: ok / Glowing surface and white frame present; map, sun and cloud are simple shapes; sits flat on the wall. | #30a2d8d14ce271e939a9
+- 2026-12-22 16:38:06 | Dana | PANELS | review: ok / Three vertical light panels on a metal structure, inside the box; palette only. | #4b2e4dd2b3a9cf128e34
+- 2026-12-22 16:38:06 | Dana | GLOBE | review: ok / White base, sphere with ocean and separate land, metal holder and red accent present; within the box and the triangle limit. | #c47b6031f27d55ed2d94
+- 2026-12-22 16:40:49 | Alice | - | released 0 tasks (waiting -> open), base signed (4 files) | #de89ed3bc747948f00f0
+- 2026-12-22 16:41:04 | Alice | - | released 0 tasks (waiting -> open), base signed (4 files) | #f3d607753d567a728297

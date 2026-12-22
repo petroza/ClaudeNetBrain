@@ -1,0 +1,26 @@
+{
+  "N1": {
+    "part": "82fd13bfac4bde00f7120430c531b6b84bbad4739bf40446bc8bc7d70925bdd8",
+    "by": "Dana",
+    "note": "3.9 % and the Labour Office source match the task; measurements clean.",
+    "time": "2026-12-22T16:31:17"
+  },
+  "N2": {
+    "part": "4d9b20ec4c89ec4fdfad199f7095fe949006357c3d2a9140556f091632a778bb",
+    "by": "Dana",
+    "note": "2.1 % matches; the reworded caption keeps the meaning; source matches.",
+    "time": "2026-12-22T16:31:17"
+  },
+  "N4": {
+    "part": "db4ee1fd8e4b224ae4b46e455a6f6b71ad9f4f49a30d7c50945154d905a3f9c3",
+    "by": "Dana",
+    "note": "-14.6 with U+2212 verified character by character; station name matches; unit placed per the rules.",
+    "time": "2026-12-22T16:31:18"
+  },
+  "N3": {
+    "part": "aa02f1279e9575e8caba7ad0887cf5901a979616518c35ffa9fd8d53ee148be2",
+    "by": "Dana",
+    "note": "Caption now says 'plan'; 27 % and bar at 0.27 match.",
+    "time": "2026-12-22T16:31:22"
+  }
+}

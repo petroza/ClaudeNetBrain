@@ -1,0 +1,36 @@
+{
+  "errors": [],
+  "warnings": [],
+  "triangles": 360,
+  "objects": 6,
+  "part_min": [
+    -1.0,
+    -1.0,
+    0.2
+  ],
+  "part_max": [
+    1.0,
+    -0.2,
+    1.2
+  ],
+  "box_min": [
+    -1.0,
+    -1.0,
+    0.2
+  ],
+  "box_max": [
+    1.0,
+    -0.2,
+    1.2
+  ],
+  "corners_in_frame": "8/8",
+  "frame_x": [
+    0.37,
+    0.63
+  ],
+  "frame_y": [
+    0.21,
+    0.46
+  ],
+  "summary": "360 triangles, 6 objects"
+}

@@ -1,0 +1,16 @@
+{
+  "template": "number_of_the_day.blend",
+  "texts": {
+    "TXT_title": "CHRISTMAS GIFTS",
+    "TXT_number": "27 %",
+    "TXT_caption": "of households plan to spend more",
+    "TXT_source": ""
+  },
+  "params": {
+    "bar": 0.27
+  },
+  "collections": {
+    "OPT_bar": true,
+    "OPT_source": false
+  }
+}

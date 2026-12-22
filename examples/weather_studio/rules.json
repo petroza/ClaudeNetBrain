@@ -1,0 +1,19 @@
+{
+  "blender": "3.5",
+  "triangle_limit": 5000,
+  "tolerance_m": 0.05,
+  "object_prefix": true,
+  "palette": {
+    "BLUE_DARK":    {"color": [0.010, 0.025, 0.080], "roughness": 0.6,  "metallic": 0.0, "emission": 0},
+    "BLUE_MID":     {"color": [0.030, 0.080, 0.250], "roughness": 0.4,  "metallic": 0.0, "emission": 0},
+    "RED":          {"color": [0.800, 0.010, 0.020], "roughness": 0.4,  "metallic": 0.0, "emission": 0},
+    "WHITE":        {"color": [0.800, 0.800, 0.800], "roughness": 0.5,  "metallic": 0.0, "emission": 0},
+    "METAL":        {"color": [0.300, 0.320, 0.350], "roughness": 0.3,  "metallic": 1.0, "emission": 0},
+    "BLACK_GLOSS":  {"color": [0.010, 0.010, 0.012], "roughness": 0.15, "metallic": 0.0, "emission": 0},
+    "LIGHT_WHITE":  {"color": [1.000, 1.000, 1.000], "roughness": 0.5,  "metallic": 0.0, "emission": 4},
+    "LIGHT_RED":    {"color": [1.000, 0.020, 0.030], "roughness": 0.5,  "metallic": 0.0, "emission": 4},
+    "LIGHT_BLUE":   {"color": [0.050, 0.300, 1.000], "roughness": 0.5,  "metallic": 0.0, "emission": 3},
+    "LIGHT_YELLOW": {"color": [1.000, 0.600, 0.050], "roughness": 0.5,  "metallic": 0.0, "emission": 3},
+    "SCREEN_BLUE":  {"color": [0.020, 0.100, 0.350], "roughness": 0.3,  "metallic": 0.0, "emission": 1}
+  }
+}

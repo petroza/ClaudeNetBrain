@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Net Brain - dashboard</title>
+<style>
+  :root {
+    --bg:#0a0d14; --bg2:#0f131d; --card:#131824; --card2:#181e2c; --line:#262d3f; --text:#eef1f8; --dim:#8a93ab;
+    --accent:#f0b35a; --accent2:#7fd4c8;
+    --waiting:#69738c; --open:#5aa9ff; --working:#f0b35a; --done:#58d49a; --rework:#ff6b7a;
+    --r:14px; --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  html { scrollbar-color:var(--line) transparent; }
+  body { margin:0; color:var(--text); font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; background:var(--bg); min-height:100vh; }
+  .mono { font-family:var(--mono); }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:14px 28px; padding:22px 32px 6px; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .logo { width:42px; height:42px; border-radius:50%; border:2px solid var(--accent); display:grid; place-items:center; font:700 13px var(--mono); color:var(--accent); box-shadow:0 0 24px #f0b35a33; }
+  h1 { margin:0; font-size:21px; letter-spacing:-.01em; font-weight:650; }
+  .sub { color:var(--dim); font-size:13px; }
+  .stats { display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 16px; min-width:104px; }
+  .stat b { display:block; font:600 21px var(--mono); line-height:1.15; }
+  .stat span { color:var(--dim); font-size:12px; }
+  .live { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--done); margin-right:6px; animation:beat 2s infinite; }
+  .live.off { background:var(--rework); animation:none; }
+  @keyframes beat { 0%{box-shadow:0 0 0 0 #58d49a88} 70%{box-shadow:0 0 0 9px #58d49a00} 100%{box-shadow:0 0 0 0 #58d49a00} }
+  h2 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin:26px 32px 12px; font-weight:600; }
+
+  /* neural map */
+  .brain { margin:0 32px; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; background:var(--bg2); display:grid; grid-template-columns:minmax(0,1fr) 360px; }
+  @media (max-width:1100px) { .brain { grid-template-columns:1fr; } }
+  .mapwrap { position:relative; min-width:0; }
+  .mapwrap canvas { display:block; width:100%; height:520px; touch-action:none; }
+  .tip { position:absolute; max-width:260px; background:#0a0d14f2; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:12px; pointer-events:none; }
+  .tip b { display:block; font:600 12px var(--mono); margin-bottom:2px; } .tip span { color:var(--dim); }
+  .legend { position:absolute; left:14px; bottom:10px; display:flex; flex-wrap:wrap; gap:4px 14px; font:11px var(--mono); color:var(--dim); pointer-events:none; }
+  .legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+  .feed { border-left:1px solid var(--line); padding:16px 16px 12px; font:12.5px/1.5 var(--mono); min-width:0; display:flex; flex-direction:column; }
+  @media (max-width:1100px) { .feed { border-left:0; border-top:1px solid var(--line); } }
+  .feed .head { color:var(--text); font-weight:600; margin-bottom:10px; overflow-wrap:anywhere; }
+  .feed ul { list-style:none; margin:0; padding:0; overflow:hidden; }
+  .feed li { display:grid; grid-template-columns:12px 62px minmax(0,1fr); gap:6px; color:var(--dim); padding:1.5px 0; }
+  .feed li.run { color:var(--accent); } .feed li.new { animation:slide .5s; }
+  .feed li span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @keyframes slide { from { opacity:0; transform:translateY(-6px); } }
+
+  /* people */
+  .people { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; padding:0 32px; }
+  .person { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; display:flex; gap:14px; position:relative; overflow:hidden; cursor:pointer; }
+  .person.working { border-color:#f0b35a66; }
+  .person.working::after { content:""; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg,transparent,var(--working),transparent); background-size:200% 100%; animation:run 2.2s linear infinite; }
+  .person.filter { box-shadow:0 0 0 2px var(--accent2); }
+  @keyframes run { from{background-position:200% 0} to{background-position:-200% 0} }
+  .avatar { flex:none; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font:700 14px var(--mono); position:relative; border:2px solid; background:var(--bg2); }
+  .avatar.s { width:26px; height:26px; font-size:10px; border-width:1.5px; }
+  .avatar i { position:absolute; right:-3px; bottom:-3px; width:13px; height:13px; border-radius:50%; border:3px solid var(--card); background:var(--waiting); }
+  .avatar i.online { background:var(--done); } .avatar i.working { background:var(--working); }
+  .person .nm { font-weight:650; font-size:16px; }
+  .person .st { font-size:12px; color:var(--dim); }
+  .person .does { margin-top:8px; font-size:13px; overflow-wrap:anywhere; }
+  .person .does b { color:var(--working); }
+  .roles { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tag { font-size:11px; padding:2px 9px; border-radius:999px; background:#ffffff0a; border:1px solid var(--line); color:var(--dim); white-space:nowrap; cursor:pointer; font-family:inherit; }
+  .tag.lead { color:#f6d6a6; border-color:#f0b35a66; background:#f0b35a14; }
+  .tag.reviewer { color:#bfece5; border-color:#7fd4c866; background:#7fd4c814; }
+  .mini { display:flex; gap:12px; margin-top:10px; font-size:12px; color:var(--dim); }
+  .mini b { color:var(--text); font-family:var(--mono); }
+
+  /* layout */
+  main { display:grid; grid-template-columns:330px minmax(0,1fr); gap:22px; padding:0 32px 40px; align-items:start; }
+  @media (max-width:1000px) { main { grid-template-columns:1fr; } header, .people, main { padding-left:16px; padding-right:16px; } h2 { margin-left:16px; } .brain { margin:0 16px; } .mapwrap canvas { height:400px; } }
+  .list { display:flex; flex-direction:column; gap:12px; }
+  .job { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; cursor:pointer; transition:transform .15s, border-color .15s; text-align:left; color:inherit; font:inherit; padding:0; width:100%; }
+  .job:hover { transform:translateY(-2px); border-color:#3a4460; }
+  .job.sel { border-color:var(--accent2); box-shadow:0 0 0 1px var(--accent2); }
+  .job .pic { height:120px; background:var(--bg2) center/cover no-repeat; position:relative; }
+  .job .pic::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 40%,var(--card)); }
+  .job .body { padding:0 14px 14px; margin-top:-22px; position:relative; }
+  .job .jn { font-weight:650; font-size:16px; overflow-wrap:anywhere; }
+  .type { font:10px var(--mono); letter-spacing:.08em; text-transform:uppercase; padding:2px 8px; border-radius:6px; background:#ffffff12; color:var(--dim); }
+  .bar { display:flex; height:6px; border-radius:99px; overflow:hidden; background:#ffffff0f; margin:10px 0 8px; gap:2px; }
+  .bar span { display:block; min-width:4px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--dim); }
+  .avatars { display:flex; } .avatars .avatar { margin-left:-6px; } .avatars .avatar:first-child { margin-left:0; }
+
+  /* detail */
+  .detail { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+  .top { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+  @media (max-width:1250px) { .top { grid-template-columns:1fr; } }
+  .top img { width:100%; display:block; cursor:zoom-in; background:var(--bg2); min-height:140px; }
+  .top .info { padding:22px 24px; }
+  .top h3 { margin:6px 0 4px; font-size:26px; letter-spacing:-.02em; overflow-wrap:anywhere; }
+  .pct { font:600 44px var(--mono); letter-spacing:-.03em; line-height:1; margin-top:14px; color:var(--accent); }
+  .sigs { margin-top:14px; display:flex; flex-wrap:wrap; gap:6px; }
+  .good, .bad { font-size:11px; padding:3px 9px; border-radius:999px; }
+  .good { color:#a6ecc9; background:#58d49a14; border:1px solid #58d49a44; }
+  .bad { color:#ffc7cd; background:#ff6b7a1f; border:1px solid #ff6b7a77; }
+  .board { display:flex; gap:12px; align-items:flex-start; padding:18px; overflow-x:auto; border-top:1px solid var(--line); }
+  .col { flex:1 1 200px; min-width:190px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; align-content:start; }
+  .col.none { flex:0 0 96px; min-width:96px; grid-template-columns:1fr; }
+  .col h4 { grid-column:1/-1; margin:0; font-size:12px; letter-spacing:.08em; text-transform:uppercase; display:flex; align-items:center; gap:8px; color:var(--dim); }
+  .col h4 i { width:9px; height:9px; border-radius:50%; } .col h4 b { margin-left:auto; color:var(--text); font-family:var(--mono); }
+  .task { background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:10px; border-top:3px solid var(--waiting); }
+  .task.other { opacity:.28; }
+  .task .id { font-weight:700; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .task .what { font-size:12px; color:var(--dim); margin-top:4px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .task .note { font-size:12px; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .task img { width:100%; border-radius:8px; margin-top:8px; display:block; cursor:zoom-in; }
+  .task .marks { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .empty { grid-column:1/-1; font-size:12px; color:#4b556f; border:1px dashed var(--line); border-radius:12px; padding:14px 8px; text-align:center; }
+  .filterinfo { margin:14px 18px 0; font-size:13px; color:var(--dim); }
+  .filterinfo button { margin-left:8px; background:none; border:1px solid var(--line); color:var(--text); border-radius:999px; padding:2px 10px; cursor:pointer; font:inherit; font-size:12px; }
+  .history { list-style:none; margin:0; padding:6px 18px 16px; max-height:340px; overflow:auto; border-top:1px solid var(--line); }
+  .history li { display:grid; grid-template-columns:54px 26px minmax(0,1fr); gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid #ffffff0a; font-size:13px; }
+  .history time { color:var(--dim); font:12px var(--mono); }
+  .history .t { overflow-wrap:anywhere; } .history .t b { font-weight:600; }
+  dialog { border:0; padding:0; background:transparent; max-width:96vw; } dialog img { max-width:96vw; max-height:92vh; border-radius:10px; }
+  dialog::backdrop { background:#000c; backdrop-filter:blur(4px); }
+  button:focus-visible { outline:2px solid var(--accent2); outline-offset:2px; }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">CNB</div>
+    <div><h1>Claude Net Brain</h1><div class="sub"><span class="live" id="live"></span><span id="root">loading…</span></div></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<h2>Neural map · live</h2>
+<section class="brain">
+  <div class="mapwrap">
+    <canvas id="map" aria-label="Network of people, jobs and tasks"></canvas>
+    <div id="tip" class="tip" hidden></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>particles = work in progress / new log entry</span>
+      <span><i style="background:var(--done)"></i>done</span><span><i style="background:var(--rework)"></i>rework</span><span>drag nodes · click to select</span></div>
+  </div>
+  <aside class="feed"><div class="head" id="feedhead">…</div><ul id="feed"></ul></aside>
+</section>
+
+<h2>People and their Claudes</h2>
+<section class="people" id="people"></section>
+
+<h2>Jobs</h2>
+<main>
+  <nav class="list" id="list"></nav>
+  <section class="detail" id="detail"></section>
+</main>
+<dialog id="dlg"><img id="dlgimg" alt=""></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const STATUSES = ['waiting','open','working','done','rework'];
+const HEX = {waiting:'#69738c', open:'#5aa9ff', working:'#f0b35a', done:'#58d49a', rework:'#ff6b7a'};
+const TYPE = {blender:'3D scene', code:'application', template:'graphics from templates'};
+let data = null, selected = null, stamp = '', person = null;
+const dlg = $('dlg'); dlg.addEventListener('click', () => dlg.close());
+
+function hue(name) { let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) % 360; return h; }
+function tint(name) { return `hsl(${hue(name)} 70% 72%)`; }
+function avatar(name, state, small) {
+  const a = el('div', 'avatar' + (small ? ' s' : ''), name.slice(0, 2).toUpperCase());
+  a.style.borderColor = a.style.color = tint(name); a.title = name;
+  if (state && !small) a.append(el('i', state));
+  return a;
+}
+function image(folder, name, t, alt) {
+  const i = el('img'); i.src = `/img/${encodeURIComponent(folder)}/${encodeURIComponent(name)}.png?t=${t}`; i.alt = alt; i.loading = 'lazy';
+  i.addEventListener('click', e => { e.stopPropagation(); $('dlgimg').src = i.src; dlg.showModal(); });
+  return i;
+}
+function minutes(t, now) { return t ? (new Date(now.replace(' ', 'T')) - new Date(t.replace(' ', 'T'))) / 60000 : Infinity; }
+function ago(m) {
+  if (m === Infinity) return 'no record yet';
+  if (m < 1) return 'just now'; if (m < 60) return `${Math.round(m)} min ago`;
+  if (m < 1440) return `${Math.round(m / 60)} h ago`; return `${Math.round(m / 1440)} d ago`;
+}
+function personState(c, now) {
+  const m = minutes(c.last, now);
+  if (c.working.length && m < 30) return 'working';
+  return m < 10 ? 'online' : 'away';
+}
+function share(z) { return z.tasks.length ? Math.round(100 * z.tasks.filter(u => u.status === 'done' && u.review !== 'pending').length / z.tasks.length) : 0; }
+function bar(z) {
+  const p = el('div', 'bar');
+  for (const s of STATUSES) { const n = z.tasks.filter(u => u.status === s).length; if (n) { const x = el('span'); x.style.flex = n; x.style.background = HEX[s]; x.title = `${s}: ${n}`; p.append(x); } }
+  return p;
+}
+function redraw() { drawPeople(data); drawJobs(data); }
+
+function drawStats(d) {
+  const u = d.jobs.flatMap(z => z.tasks);
+  const online = d.people.filter(c => personState(c, d.now) !== 'away').length;
+  const b = $('stats'); b.replaceChildren();
+  for (const [n, t] of [[d.jobs.length, 'jobs'], [`${online}/${d.people.length}`, 'people active now'],
+                        [u.filter(x => x.status === 'working').length, 'tasks in progress'],
+                        [`${u.filter(x => x.status === 'done').length}/${u.length}`, 'tasks done']]) {
+    const c = el('div', 'stat'); c.append(el('b', null, n), el('span', null, t)); b.append(c);
+  }
+  $('root').textContent = `${d.root} · as of ${d.now.slice(11)}`;
+}
+
+function drawPeople(d) {
+  const b = $('people'); b.replaceChildren();
+  for (const c of d.people) {
+    const st = personState(c, d.now);
+    const k = el('article', 'person' + (st === 'working' ? ' working' : '') + (person === c.name ? ' filter' : ''));
+    k.title = 'Click to highlight this person\'s tasks';
+    k.addEventListener('click', () => { person = person === c.name ? null : c.name; redraw(); });
+    k.append(avatar(c.name, st));
+    const t = el('div'); t.style.minWidth = 0;
+    t.append(el('div', 'nm', c.name));
+    const label = st === 'working' ? 'working' : st === 'online' ? 'connected' : 'inactive';
+    t.append(el('div', 'st', `${label} · ${ago(minutes(c.last, d.now))}` + (c.computer ? ` · ${c.computer}` : '') + (c.verified ? '' : ' · unverified presence')));
+    if (c.working.length) for (const p of c.working) {
+      const r = el('div', 'does'); r.append(el('b', 'mono', p.id), document.createTextNode(` · ${p.job}`)); t.append(r);
+    } else if (c.activity) t.append(el('div', 'does', c.activity.length > 70 ? c.activity.slice(0, 70) + '…' : c.activity));
+    const mini = el('div', 'mini');
+    for (const [n, x] of [[c.working.length, 'active'], [c.waiting, 'queued'], [c.done, 'done']]) { const s = el('span'); s.append(el('b', null, n), document.createTextNode(' ' + x)); mini.append(s); }
+    t.append(mini);
+    const roles = el('div', 'roles');
+    for (const z of c.jobs) {
+      const s = el('button', 'tag' + (z.role === 'lead' ? ' lead' : z.role === 'reviewer' ? ' reviewer' : ''), `${z.name} · ${z.role}`);
+      s.addEventListener('click', e => { e.stopPropagation(); selected = z.folder; drawJobs(data); });
+      roles.append(s);
+    }
+    t.append(roles); k.append(t); b.append(k);
+  }
+}
+
+function drawJobs(d) {
+  if (!d.jobs.some(z => z.folder === selected)) selected = d.jobs[0] && d.jobs[0].folder;
+  const b = $('list'); b.replaceChildren();
+  for (const z of d.jobs) {
+    const k = el('button', 'job' + (z.folder === selected ? ' sel' : ''));
+    const o = el('div', 'pic');
+    if (z.main) o.style.backgroundImage = `url("/img/${encodeURIComponent(z.folder)}/${encodeURIComponent(z.main)}.png?t=${z.previews[z.main]}")`; else o.style.height = '34px';
+    const t = el('div', 'body');
+    t.append(el('span', 'type', TYPE[z.type] || z.type || 'error'), el('div', 'jn', z.name), bar(z));
+    const r = el('div', 'row'); const av = el('div', 'avatars');
+    for (const j of z.team) av.append(avatar(j, null, true));
+    if (z.reviewer) av.append(avatar(z.reviewer, null, true));
+    r.append(av, el('span', null, `${share(z)} % done`));
+    t.append(r); k.append(o, t);
+    k.addEventListener('click', () => { selected = z.folder; drawJobs(data); });
+    b.append(k);
+  }
+  drawDetail(d.jobs.find(z => z.folder === selected));
+}
+
+function drawDetail(z) {
+  const b = $('detail'); b.replaceChildren(); if (!z) return;
+  const top = el('div', 'top');
+  if (z.main) top.append(image(z.folder, z.main, z.previews[z.main], 'job preview')); else top.append(el('div'));
+  const info = el('div', 'info');
+  info.append(el('span', 'type', TYPE[z.type] || 'error'), el('h3', null, z.name));
+  info.append(el('div', 'sub', `lead ${z.lead || '?'} · team ${z.team.join(', ')}` + (z.reviewer ? ` · reviewer ${z.reviewer}` : '') + (z.created ? ` · created ${z.created}` : '')));
+  info.append(el('div', 'pct', `${share(z)} %`), bar(z));
+  const sg = el('div', 'sigs');
+  const bad = z.signatures.filter(p => !p.ok);
+  if (!bad.length) sg.append(el('span', 'good', `✓ signatures ok (${z.signatures.length})`));
+  for (const p of bad) sg.append(el('span', 'bad', `✕ ${p.what}: ${p.text}`));
+  info.append(sg); top.append(info); b.append(top);
+
+  if (person) { const f = el('div', 'filterinfo', `Highlighted tasks: ${person}`); const x = el('button', null, 'clear');
+    x.addEventListener('click', () => { person = null; redraw(); }); f.append(x); b.append(f); }
+  const board = el('div', 'board');
+  for (const s of STATUSES) {
+    const mine = z.tasks.filter(u => u.status === s);
+    const col = el('div', 'col' + (mine.length ? '' : ' none')); const h = el('h4'); const dot = el('i'); dot.style.background = HEX[s];
+    h.append(dot, document.createTextNode(s), el('b', null, mine.length)); col.append(h);
+    if (!mine.length) col.append(el('div', 'empty', '—'));
+    for (const u of mine) {
+      const k = el('div', 'task' + (person && u.who !== person ? ' other' : '')); k.style.borderTopColor = HEX[s];
+      const id = el('div', 'id'); id.append(el('span', 'mono', u.id), avatar(u.who, null, true)); k.append(id);
+      k.append(el('div', 'what', u.what));
+      const marks = el('div', 'marks');
+      if (u.review) marks.append(el('span', u.review === 'ok' ? 'good' : 'tag', 'review ' + u.review));
+      if (u.check) marks.append(el('span', u.check.errors ? 'bad' : 'good', u.check.errors ? `check: ${u.check.errors} errors` : 'check ok'));
+      if (marks.children.length) k.append(marks);
+      if (u.note) k.append(el('div', 'note', u.note));
+      if (u.preview) k.append(image(z.folder, u.preview, z.previews[u.preview], 'preview ' + u.id));
+      col.append(k);
+    }
+    board.append(col);
+  }
+  b.append(board);
+
+  const ul = el('ul', 'history');
+  for (const r of [...z.log].reverse()) {
+    const li = el('li'); const t = el('div', 't');
+    if (r.task !== '-') t.append(el('b', 'mono', r.task), document.createTextNode('  '));
+    t.append(document.createTextNode(r.text));
+    const tm = el('time', null, r.time.slice(11, 16)); tm.title = r.time;
+    li.append(tm, avatar(r.who, null, true), t); ul.append(li);
+  }
+  b.append(ul);
+}
+
+/* ---------- neural map: people, jobs and tasks as a network; particles are real work and real log entries ---------- */
+const map = (() => {
+  const c = $('map'), g = c.getContext('2d'), tip = $('tip');
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const MONO = '"Cascadia Code","JetBrains Mono",Consolas,monospace';
+  let W = 0, H = 0, nodes = new Map(), links = [], trains = [], seen = null, hover = null, drag = null, moved = false, last = performance.now(), flow = 0;
+  function size() { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  new ResizeObserver(size).observe(c); size();
+
+  function node(id, extra) {
+    let u = nodes.get(id);
+    if (!u) { u = {id, x: W / 2 + (Math.random() - .5) * W * .7, y: H / 2 + (Math.random() - .5) * H * .7, vx: 0, vy: 0, glow: 0, phase: Math.random() * 6.3}; nodes.set(id, u); }
+    Object.assign(u, extra, {alive: true}); return u;
+  }
+  function sync(d) {
+    for (const u of nodes.values()) u.alive = false;
+    links = [];
+    for (const p of d.people) node('p:' + p.name, {kind: 'person', r: 20, label: p.name, name: p.name, state: personState(p, d.now), count: p.working.length,
+      info: (p.working.length ? 'working on ' + p.working.map(x => x.id).join(', ') : 'nothing in progress') + ' · ' + ago(minutes(p.last, d.now))});
+    for (const z of d.jobs) {
+      const zid = 'j:' + z.folder;
+      node(zid, {kind: 'job', r: 40, label: z.name, folder: z.folder, share: share(z), sub: z.type, info: `${TYPE[z.type] || ''} · ${share(z)} % done · ${z.tasks.length} tasks`});
+      for (const j of z.team) links.push({a: 'p:' + j, b: zid, kind: j === z.lead ? 'lead' : 'member', len: 230});
+      if (z.reviewer) links.push({a: 'p:' + z.reviewer, b: zid, kind: 'reviewer', len: 200});
+      for (const u of z.tasks) {
+        const uid = 't:' + z.folder + '/' + u.id;
+        node(uid, {kind: 'task', r: 9, label: u.id, status: u.status, who: u.who, folder: z.folder, info: `${u.status} · ${u.who} · ${u.what.slice(0, 90)}`});
+        links.push({a: uid, b: zid, kind: 'part', len: 78});
+        if (nodes.has('p:' + u.who)) links.push({a: 'p:' + u.who, b: uid, kind: 'owner', len: 130, active: u.status === 'working'});
+      }
+    }
+    for (const [id, u] of nodes) if (!u.alive) nodes.delete(id);
+    const all = [];
+    for (const z of d.jobs) for (const r of z.log) all.push({k: [z.folder, r.time, r.who, r.task, r.text].join('|'), folder: z.folder, job: z.name, r});
+    all.sort((a, b) => a.r.time < b.r.time ? -1 : 1);
+    const fresh = [];
+    if (seen === null) {             // first load: replay the last few entries so the paths of recent work are visible
+      seen = new Set(all.map(x => x.k));
+      for (let i = 0; i < 500; i++) physics();   // settle the layout before the first frame
+      all.slice(-10).forEach((x, i) => fire(x.folder, x.r, i * .45));
+    } else for (const x of all) if (!seen.has(x.k)) { seen.add(x.k); fire(x.folder, x.r, 0); fresh.push(x.k); }
+    feed(d, all, fresh);
+  }
+  function fire(folder, r, delay) {
+    const path = ['p:' + r.who]; if (r.task !== '-') path.push('t:' + folder + '/' + r.task); path.push('j:' + folder);
+    const ok = path.filter(id => nodes.has(id)); if (ok.length < 2) return;
+    const color = /rework/.test(r.text) ? HEX.rework : /done|review: ok|final/.test(r.text) ? HEX.done : HEX.working;
+    trains.push({path: ok, i: 0, t: -delay, color, strong: true, seed: Math.random() * 100});
+  }
+  function feed(d, all, fresh) {
+    const running = d.jobs.flatMap(z => z.tasks.filter(u => u.status === 'working').map(u => ({z, u})));
+    const total = d.jobs.flatMap(z => z.tasks), done = total.filter(u => u.status === 'done').length;
+    $('feedhead').textContent = (running.length ? `${running[0].u.who}: ${running[0].u.id}` + (running.length > 1 ? ` and ${running.length - 1} more` : '') : 'idle')
+      + ` · ${total.length ? Math.round(100 * done / total.length) : 0} % done`;
+    const ul = $('feed'); ul.replaceChildren();
+    for (const x of running) { const li = el('li', 'run'); li.append(el('span', null, '●'), el('span', null, x.u.who), el('span', null, `${x.u.id}  working  · ${x.z.name}`)); ul.append(li); }
+    for (const x of all.slice(-(22 - running.length)).reverse()) {
+      const li = el('li', fresh.includes(x.k) ? 'new' : ''); li.title = `${x.r.time} · ${x.job}`;
+      li.append(el('span', null, '·'), el('span', null, x.r.who), el('span', null, (x.r.task !== '-' ? x.r.task + '  ' : '') + x.r.text)); ul.append(li);
+    }
+  }
+  function related(u) {
+    if (!person) return true;
+    if (u.kind === 'person') return u.name === person;
+    if (u.kind === 'task') return u.who === person;
+    return links.some(h => h.a === 'p:' + person && h.b === u.id);
+  }
+  function physics() {
+    const a = [...nodes.values()];
+    for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
+      const p = a[i], q = a[j]; let dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy || 1; const d = Math.sqrt(d2);
+      const f = Math.min(5, 520 * (p.r + q.r) / d2); dx /= d; dy /= d;
+      p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f;
+    }
+    for (const h of links) { const p = nodes.get(h.a), q = nodes.get(h.b); if (!p || !q) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, f = (d - h.len) * (h.kind === 'owner' ? .0015 : h.kind === 'part' ? .06 : .006);
+      p.vx += dx / d * f; p.vy += dy / d * f; q.vx -= dx / d * f; q.vy -= dy / d * f; }
+    for (const u of a) {
+      u.vx += (W / 2 - u.x) * .0008; u.vy += (H / 2 - u.y) * .0035;
+      if (u === drag) { u.vx = u.vy = 0; continue; }
+      u.vx *= .8; u.vy *= .8; u.x += u.vx; u.y += u.vy;
+      u.x = Math.max(u.r + 12, Math.min(W - u.r - 12, u.x)); u.y = Math.max(u.r + 12, Math.min(H - u.r - 40, u.y));
+    }
+  }
+  // owner links are drawn as gentle curves, like the wires in a patch bay
+  function point(h, p, q, t) {
+    if (h.kind !== 'owner' && h.kind !== 'reviewer') return [p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t];
+    const mx = (p.x + q.x) / 2 - (q.y - p.y) * .18, my = (p.y + q.y) / 2 + (q.x - p.x) * .18, s = 1 - t;
+    return [s * s * p.x + 2 * s * t * mx + t * t * q.x, s * s * p.y + 2 * s * t * my + t * t * q.y];
+  }
+  function linkOf(a, b) { return links.find(h => (h.a === a && h.b === b) || (h.a === b && h.b === a)); }
+  function ring(u, color, width, alpha) { g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = width; g.beginPath(); g.arc(u.x, u.y, u.r, 0, 6.3); g.stroke(); }
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
+    physics(); g.clearRect(0, 0, W, H);
+    g.fillStyle = '#ffffff0b'; for (let x = 14; x < W; x += 28) for (let y = 14; y < H; y += 28) g.fillRect(x, y, 1, 1);
+    flow += dt;
+    if (!still && flow > .9) { flow = 0; for (const h of links) if (h.active) trains.push({path: [h.a, h.b], i: 0, t: 0, color: HEX.working, strong: true, seed: Math.random() * 100}); }
+    for (const h of links) { const p = nodes.get(h.a), q = nodes.get(h.b); if (!p || !q) continue;
+      const dimmed = person && !(related(p) && related(q)) ? .25 : 1;
+      g.strokeStyle = h.active ? HEX.working : '#9aa3bb'; g.lineWidth = h.active ? 1.6 : 1;
+      g.globalAlpha = (h.active ? .7 : h.kind === 'owner' ? .1 : h.kind === 'part' ? .2 : .28) * dimmed;
+      g.beginPath(); g.moveTo(p.x, p.y);
+      if (h.kind === 'owner' || h.kind === 'reviewer') { const mx = (p.x + q.x) / 2 - (q.y - p.y) * .18, my = (p.y + q.y) / 2 + (q.x - p.x) * .18; g.quadraticCurveTo(mx, my, q.x, q.y); } else g.lineTo(q.x, q.y);
+      g.stroke(); }
+    g.globalAlpha = 1;
+    trains = trains.filter(tr => {
+      tr.t += dt * .8; if (tr.t < 0) return true;
+      const a = nodes.get(tr.path[tr.i]), b = nodes.get(tr.path[tr.i + 1]); if (!a || !b) return false;
+      if (tr.t >= 1) { b.glow = 1; tr.i++; tr.t = 0; return tr.i < tr.path.length - 1; }
+      const h = linkOf(a.id, b.id) || {kind: 'part'}, rev = h.a !== a.id;
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+      g.fillStyle = tr.color;
+      for (let k = 0; k < 11; k++) {            // a small cluster of particles, densest at its head
+        const back = k * .022, tt = tr.t - back; if (tt < 0 || tt > 1) continue;
+        const e = tt * tt * (3 - 2 * tt), [x, y] = point(h, rev ? b : a, rev ? a : b, rev ? 1 - e : e);
+        const j = Math.sin(tr.seed + k * 12.9) * 4.5 * (k / 11);
+        g.globalAlpha = 1 - k / 13; g.beginPath(); g.arc(x + nx * j, y + ny * j, 2.6 - k * .12, 0, 6.3); g.fill();
+      }
+      g.globalAlpha = 1; return true;
+    });
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const u of nodes.values()) {
+      const al = related(u) ? 1 : .22, breath = still ? 0 : Math.sin(t * 1.3 + u.phase);
+      u.glow = Math.max(0, u.glow - dt * .8);
+      const color = u.kind === 'job' ? (u.share === 100 ? HEX.done : HEX.working) : u.kind === 'person' ? tint(u.name) : HEX[u.status] || HEX.waiting;
+      const hot = u.kind === 'task' ? u.status === 'working' || u.status === 'rework' : u.kind === 'person' ? u.state === 'working' : false;
+      if (hot || u.glow > 0) {               // soft halo behind active nodes
+        const rr = u.r + 10 + breath * 2 + u.glow * 10, gr = g.createRadialGradient(u.x, u.y, u.r * .6, u.x, u.y, rr);
+        gr.addColorStop(0, color); gr.addColorStop(1, 'transparent'); g.globalAlpha = (.28 + u.glow * .35) * al; g.fillStyle = gr; g.beginPath(); g.arc(u.x, u.y, rr, 0, 6.3); g.fill();
+      }
+      g.globalAlpha = al; g.fillStyle = '#0f131d'; g.beginPath(); g.arc(u.x, u.y, u.r, 0, 6.3); g.fill();
+      if (u.kind === 'job') {
+        ring(u, '#ffffff', 2, .16 * al);
+        g.globalAlpha = al; g.strokeStyle = color; g.lineWidth = 2.5; g.beginPath(); g.arc(u.x, u.y, u.r, -1.571, -1.571 + 6.283 * u.share / 100); g.stroke();
+        g.fillStyle = '#8a93ab'; g.font = `10px ${MONO}`; g.fillText(u.share + '%', u.x, u.y - 15);
+        g.fillStyle = '#eef1f8'; g.font = `600 ${u.label.length > 14 ? 7 : u.label.length > 10 ? 8.5 : 11}px ${MONO}`; g.fillText(u.label.toUpperCase().slice(0, 18), u.x, u.y);
+        g.fillStyle = '#8a93ab'; g.font = `9px ${MONO}`; g.fillText(u.sub || '', u.x, u.y + 14);
+      } else if (u.kind === 'person') {
+        ring(u, color, u.state === 'away' ? 1.2 : 2, (u.state === 'away' ? .45 : 1) * al);
+        g.globalAlpha = al; g.fillStyle = color; g.font = `600 11px ${MONO}`; g.fillText(u.name.slice(0, 2).toUpperCase(), u.x, u.y + .5);
+        g.fillStyle = '#eef1f8'; g.font = `12px ${MONO}`; g.fillText(u.label, u.x, u.y + u.r + 13);
+        if (u.count) { g.fillStyle = HEX.working; g.beginPath(); g.arc(u.x + u.r * .72, u.y - u.r * .72, 9, 0, 6.3); g.fill();
+          g.fillStyle = '#0a0d14'; g.font = `700 9px ${MONO}`; g.fillText('×' + u.count, u.x + u.r * .72, u.y - u.r * .72 + .5); }
+      } else {
+        ring(u, color, 2, al); g.globalAlpha = al;
+        if (u.status === 'done') { g.fillStyle = color; g.beginPath(); g.arc(u.x, u.y, 3, 0, 6.3); g.fill(); }
+        if (u === hover || hot || nodes.size < 45) { g.fillStyle = hot ? color : '#8a93ab'; g.font = `10px ${MONO}`; g.fillText(u.label, u.x, u.y + u.r + 10); }
+      }
+      if (u === hover) { g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.arc(u.x, u.y, u.r + 6, 0, 6.3); g.stroke(); }
+    }
+    g.globalAlpha = 1; requestAnimationFrame(frame);
+  }
+  function pick(e) { const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let n = null, nd = 1e9;
+    for (const u of nodes.values()) { const d = Math.hypot(u.x - x, u.y - y) - u.r; if (d < 8 && d < nd) { n = u; nd = d; } } return [n, x, y]; }
+  c.addEventListener('pointermove', e => { const [n, x, y] = pick(e);
+    if (drag) { drag.x = x; drag.y = y; moved = true; return; }
+    hover = n; c.style.cursor = n ? 'pointer' : 'default';
+    if (n) { tip.replaceChildren(el('b', null, n.label), el('span', null, n.info || '')); tip.style.left = Math.min(W - 270, x + 14) + 'px'; tip.style.top = (y + 14) + 'px'; tip.hidden = false; } else tip.hidden = true; });
+  c.addEventListener('pointerdown', e => { const [n] = pick(e); drag = n; moved = false; if (n) c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointerup', () => { const n = drag; drag = null; if (!n || moved) return;
+    if (n.kind === 'person') person = person === n.name ? null : n.name; else selected = n.folder;
+    redraw(); });
+  c.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; });
+  requestAnimationFrame(frame);
+  return {sync};
+})();
+
+async function load() {
+  try {
+    const d = await (await fetch('/api/overview')).json();
+    $('live').className = 'live';
+    const s = JSON.stringify([d.jobs, d.people]);
+    data = d; drawStats(d); map.sync(d);
+    if (s !== stamp) { stamp = s; redraw(); }
+  } catch { $('live').className = 'live off'; }
+}
+load(); setInterval(load, 3000);
+</script>
+</body>
+</html>

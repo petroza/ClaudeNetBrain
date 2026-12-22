@@ -1,0 +1,14 @@
+{
+  "name": "news_graphics",
+  "type": "template",
+  "team": [
+    "Alice",
+    "Ben",
+    "Chloe"
+  ],
+  "lead": "Alice",
+  "created": "2026-12-22",
+  "id": "0124401c19c88bc1",
+  "fingerprint": "10f27bc8006f",
+  "reviewer": "Dana"
+}

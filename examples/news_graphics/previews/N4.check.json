@@ -1,0 +1,41 @@
+{
+  "errors": [],
+  "warnings": [],
+  "texts": {
+    "TXT_title": {
+      "chars": 27,
+      "x": [
+        0.071,
+        0.544
+      ],
+      "y": [
+        0.833,
+        0.871
+      ]
+    },
+    "TXT_number": {
+      "chars": 5,
+      "x": [
+        0.074,
+        0.348
+      ],
+      "y": [
+        0.51,
+        0.655
+      ]
+    },
+    "TXT_caption": {
+      "chars": 30,
+      "x": [
+        0.071,
+        0.458
+      ],
+      "y": [
+        0.314,
+        0.354
+      ]
+    }
+  },
+  "preview": "previews\\N4.png",
+  "summary": "3 texts measured"
+}

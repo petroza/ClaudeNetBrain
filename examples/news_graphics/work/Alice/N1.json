@@ -1,0 +1,16 @@
+{
+  "template": "number_of_the_day.blend",
+  "texts": {
+    "TXT_title": "UNEMPLOYMENT IN NOVEMBER",
+    "TXT_number": "3.9 %",
+    "TXT_caption": "of the labour force is out of work",
+    "TXT_source": "Source: Labour Office"
+  },
+  "params": {
+    "bar": 0.0
+  },
+  "collections": {
+    "OPT_bar": false,
+    "OPT_source": true
+  }
+}

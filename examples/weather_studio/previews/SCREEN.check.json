@@ -1,0 +1,36 @@
+{
+  "errors": [],
+  "warnings": [],
+  "triangles": 1216,
+  "objects": 10,
+  "part_min": [
+    -1.8,
+    2.5,
+    1.1
+  ],
+  "part_max": [
+    1.8,
+    2.7,
+    3.1
+  ],
+  "box_min": [
+    -1.8,
+    2.5,
+    1.1
+  ],
+  "box_max": [
+    1.8,
+    2.7,
+    3.1
+  ],
+  "corners_in_frame": "8/8",
+  "frame_x": [
+    0.32,
+    0.68
+  ],
+  "frame_y": [
+    0.53,
+    0.87
+  ],
+  "summary": "1216 triangles, 10 objects"
+}

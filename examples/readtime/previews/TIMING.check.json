@@ -1,0 +1,17 @@
+{
+  "errors": [],
+  "warnings": [],
+  "summary": "2 files, 2 commands",
+  "commands": [
+    {
+      "command": "python -c \"import readtime\"",
+      "code": 0,
+      "output": ""
+    },
+    {
+      "command": "python -m unittest tests.test_timing",
+      "code": 0,
+      "output": ".....\r\n----------------------------------------------------------------------\r\nRan 5 tests in 0.000s\r\n\r\nOK\r\n"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+- 2026-12-22 16:30:38 | Alice | - | job created | #0ca17f2d5bd01d2250e9
+- 2026-12-22 16:30:39 | Alice | - | reviewer appointed: Dana | #4e932e0844384f9f31cc
+- 2026-12-22 16:30:39 | Alice | N1 | task created for Alice | #d978cddefdf83362e811
+- 2026-12-22 16:30:39 | Alice | N2 | task created for Ben | #8a084c3945b77f144f2f
+- 2026-12-22 16:30:39 | Alice | N3 | task created for Ben | #10efd6d074b33a28a868
+- 2026-12-22 16:30:40 | Alice | N4 | task created for Chloe | #793aff4e4ae68c41ac65
+- 2026-12-22 16:30:40 | Alice | - | released 4 tasks (waiting -> open), base signed (4 files) | #515f08408971f2166ddd
+- 2026-12-22 16:30:57 | Alice | N1 | open -> working | #97da2fb53f74a63705a5
+- 2026-12-22 16:31:03 | Alice | N1 | working -> done / Texts as in the task, nothing shortened; source shown, bar off. | #de8dde1bf6b16a80e88d
+- 2026-12-22 16:31:03 | Ben | N2 | open -> working | #57a6a58bcad1f2a795f1
+- 2026-12-22 16:31:07 | Ben | N2 | working -> done / Caption reworded to fit 34 chars: 'consumer price growth in November'; meaning unchanged. | #1736376e257f36fc1cb7
+- 2026-12-22 16:31:08 | Ben | N3 | open -> working | #70a30f1465b22ad611a9
+- 2026-12-22 16:31:12 | Ben | N3 | working -> done / Bar on at 0.27, source off; 'than last year' dropped to fit the caption limit. | #95c6f2c119eb8e806dce
+- 2026-12-22 16:31:12 | Chloe | N4 | open -> working | #97a4ae2f472f71c76182
+- 2026-12-22 16:31:17 | Chloe | N4 | working -> done / Real minus sign U+2212; unit as first word of the caption; 'so far' dropped from the title to fit 28 chars. | #f5af0367f32d9cac0cc3
+- 2026-12-22 16:31:17 | Dana | N1 | review: ok / 3.9 % and the Labour Office source match the task; measurements clean. | #2f67d8d960cb82963548
+- 2026-12-22 16:31:17 | Dana | N2 | review: ok / 2.1 % matches; the reworded caption keeps the meaning; source matches. | #aafb3375842caa5f88a2
+- 2026-12-22 16:31:18 | Dana | N3 | review: rework / Caption says 'want to spend more' but the task says households 'plan' to spend more - that changes the meaning. Use 'plan'. | #2aa032181aeaa9c87de9
+- 2026-12-22 16:31:18 | Dana | N4 | review: ok / -14.6 with U+2212 verified character by character; station name matches; unit placed per the rules. | #db4b79f72b08fec59182
+- 2026-12-22 16:31:18 | Ben | N3 | rework -> working | #a9d5f3c12d70f482b3f0
+- 2026-12-22 16:31:21 | Ben | N3 | working -> done / Fixed per the review: 'plan to spend more'. | #3272fbed1c42ad2c7fd4
+- 2026-12-22 16:31:22 | Dana | N3 | review: ok / Caption now says 'plan'; 27 % and bar at 0.27 match. | #6252d0326837bd18c5ef
+- 2026-12-22 16:31:23 | Alice | N1 | final output rendered | #d41e56be4c0bd0653919
+- 2026-12-22 16:31:26 | Alice | N2 | final output rendered | #dba260a508800d916127
+- 2026-12-22 16:31:27 | Alice | N3 | final output rendered | #c515e24850311a27b172
+- 2026-12-22 16:31:29 | Alice | N4 | final output rendered | #b08e1c4881b86f829ff4
+- 2026-12-22 16:40:48 | Alice | - | released 0 tasks (waiting -> open), base signed (4 files) | #9b4fe76b335b910872c8
+- 2026-12-22 16:41:04 | Alice | - | released 0 tasks (waiting -> open), base signed (4 files) | #851ebed76034be8ba756

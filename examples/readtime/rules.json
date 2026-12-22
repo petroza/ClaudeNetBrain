@@ -1,0 +1,1 @@
+{"check": ["python -c \"import readtime\""], "full_test": "python -m unittest discover -s tests -t . -v", "file_line_limit": 200}

@@ -1,0 +1,38 @@
+{
+  "PODIUM": {
+    "part": "0d1338dc5be9404d07605709e0ca36fe1e26cc556170ed1f3192c31c412aa774",
+    "by": "Dana",
+    "note": "Radius, height, white rim and red line match the task; all 8 box corners in frame; palette only.",
+    "time": "2026-12-22T16:38:05"
+  },
+  "DESK": {
+    "part": "4745f4f2314547f90926abf17bdebcf12fa436a54679a7233620db994dcc0370",
+    "by": "Dana",
+    "note": "Blue body, white top, red accent and front light line present; stands on the podium, inside its box.",
+    "time": "2026-12-22T16:38:05"
+  },
+  "WALL": {
+    "part": "05c69b57d5eb114f3d19079934d2f0db007a3ad0596b8e18b1e310ddc2bf0062",
+    "by": "Dana",
+    "note": "8 x 3.5 m, panels and light lines as asked, flat middle left free for the screen.",
+    "time": "2026-12-22T16:38:06"
+  },
+  "SCREEN": {
+    "part": "4f6e85da4ff9f5c2f061c8e89908ebf56130b6a6a9dbf0fc4e266cd9475ff6c6",
+    "by": "Dana",
+    "note": "Glowing surface and white frame present; map, sun and cloud are simple shapes; sits flat on the wall.",
+    "time": "2026-12-22T16:38:06"
+  },
+  "PANELS": {
+    "part": "c5914b2bb7e7286c8018d4c4e08eafeef144ecf8f77834c45ea7e5a903c932e9",
+    "by": "Dana",
+    "note": "Three vertical light panels on a metal structure, inside the box; palette only.",
+    "time": "2026-12-22T16:38:06"
+  },
+  "GLOBE": {
+    "part": "b26854a57b1305ef5b906fd81ad05361969a10f55e6a383f7a896777ab2b8b9e",
+    "by": "Dana",
+    "note": "White base, sphere with ocean and separate land, metal holder and red accent present; within the box and the triangle limit.",
+    "time": "2026-12-22T16:38:06"
+  }
+}

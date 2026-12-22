@@ -1,0 +1,36 @@
+{
+  "errors": [],
+  "warnings": [],
+  "triangles": 488,
+  "objects": 14,
+  "part_min": [
+    -3.78,
+    1.37,
+    0.0
+  ],
+  "part_max": [
+    -2.42,
+    1.83,
+    2.79
+  ],
+  "box_min": [
+    -3.8,
+    1.35,
+    0.0
+  ],
+  "box_max": [
+    -2.4,
+    1.85,
+    2.8
+  ],
+  "corners_in_frame": "8/8",
+  "frame_x": [
+    0.1,
+    0.26
+  ],
+  "frame_y": [
+    0.3,
+    0.81
+  ],
+  "summary": "488 triangles, 14 objects"
+}

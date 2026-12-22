@@ -1,0 +1,26 @@
+Assembled: COUNTING, TIMING, CLI
+
+--- python -c "import readtime" (exit code 0) ---
+
+
+--- python -m unittest discover -s tests -t . -v (exit code 0) ---
+test_missing_file (tests.test_cli.Cli.test_missing_file) ... ok
+test_output (tests.test_cli.Cli.test_output) ... ok
+test_apostrophes_and_hyphens (tests.test_counting.Counting.test_apostrophes_and_hyphens) ... ok
+test_directions_are_skipped (tests.test_counting.Counting.test_directions_are_skipped) ... ok
+test_empty (tests.test_counting.Counting.test_empty) ... ok
+test_plain (tests.test_counting.Counting.test_plain) ... ok
+test_whole_tool (tests.test_full.Full.test_whole_tool) ... ok
+test_bad_pace (tests.test_timing.Timing.test_bad_pace) ... ok
+test_clock (tests.test_timing.Timing.test_clock) ... ok
+test_minute (tests.test_timing.Timing.test_minute) ... ok
+test_pace (tests.test_timing.Timing.test_pace) ... ok
+test_rounds_up (tests.test_timing.Timing.test_rounds_up) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.009s
+
+OK
+
+
+RESULT: OK

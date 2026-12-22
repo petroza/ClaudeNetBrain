@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.blend1
+*.tmp
+*.lock
+cnb.json
+# presence marks hold computer names of team members
+presence/
+# generated per computer (they contain local paths); `cnb prompt` prints them again
+_prompts/
+# working copies of the blockout (large, can be recreated); members' scripts and states stay
+examples/*/work/**/*.blend
+examples/*/work/_check/

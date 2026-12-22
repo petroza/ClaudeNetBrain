@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Net Brain - job panel</title>
+<style>
+  :root { --bg:#14161a; --karta:#1e2127; --okraj:#2d323b; --text:#e8eaee; --slaby:#9aa1ad;
+          --ceka:#6b7280; --volne:#3b82f6; --pracuji:#f59e0b; --hotovo:#22c55e; --oprava:#ef4444; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:18px 24px; border-bottom:1px solid var(--okraj); display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; }
+  h1 { margin:0; font-size:20px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--slaby); margin:0 0 10px; }
+  .slaby { color:var(--slaby); }
+  main { padding:20px 24px; display:grid; grid-template-columns:minmax(0,3fr) minmax(260px,1fr); gap:24px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .souhrn { display:flex; gap:8px; flex-wrap:wrap; }
+  .pocet { padding:2px 10px; border-radius:999px; border:1px solid var(--okraj); font-size:13px; }
+  .sloupce { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; align-items:start; }
+  .osoba { background:var(--karta); border:1px solid var(--okraj); border-radius:10px; padding:14px; }
+  .osoba h3 { margin:0 0 10px; font-size:16px; }
+  .ukol { border:1px solid var(--okraj); border-left:4px solid var(--ceka); border-radius:8px; padding:10px; margin-top:10px; background:#181b20; }
+  .ukol.open { border-left-color:var(--volne); } .ukol.working { border-left-color:var(--pracuji); }
+  .ukol.done { border-left-color:var(--hotovo); } .ukol.rework { border-left-color:var(--oprava); }
+  .ukol .hl { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
+  .stav { font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; background:var(--okraj); white-space:nowrap; }
+  .ukol img, .velky img { width:100%; border-radius:6px; margin-top:8px; display:block; cursor:zoom-in; }
+  .pozn { font-size:13px; margin-top:6px; overflow-wrap:anywhere; }
+  .chyba { color:#fca5a5; font-size:13px; } .ok { color:#86efac; font-size:13px; }
+  .velky { background:var(--karta); border:1px solid var(--okraj); border-radius:10px; padding:14px; margin-bottom:16px; }
+  .denik { font-size:13px; list-style:none; padding:0; margin:0; }
+  .denik li { padding:6px 0; border-bottom:1px solid var(--okraj); overflow-wrap:anywhere; }
+  .soubory span { display:inline-block; margin:0 10px 4px 0; font-size:13px; }
+  dialog { border:0; padding:0; background:transparent; max-width:95vw; } dialog img { max-width:95vw; max-height:92vh; }
+  dialog::backdrop { background:rgba(0,0,0,.8); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="nazev">…</h1>
+  <span class="slaby" id="tym"></span>
+  <span class="souhrn" id="souhrn"></span>
+</header>
+<main>
+  <section>
+    <div id="velke"></div>
+    <h2>Tasks by person</h2>
+    <div class="sloupce" id="sloupce"></div>
+  </section>
+  <aside>
+    <h2>Job files</h2>
+    <div class="soubory" id="soubory"></div>
+    <h2 style="margin-top:20px">Signatures</h2>
+    <div id="podpisy"></div>
+    <h2 style="margin-top:20px">Log</h2>
+    <ul class="denik" id="denik"></ul>
+  </aside>
+</main>
+<dialog id="dlg"><img id="dlgimg" alt=""></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const dlg = $('dlg');
+dlg.addEventListener('click', () => dlg.close());
+function obrazek(jmeno, cas, alt) {
+  const i = el('img'); i.src = `/preview/${encodeURIComponent(jmeno)}.png?t=${cas}`; i.alt = alt;
+  i.addEventListener('click', () => { $('dlgimg').src = i.src; dlg.showModal(); });
+  return i;
+}
+let posledni = '';
+async function nacti() {
+  let d;
+  try { d = await (await fetch('/api/state')).json(); } catch { return; }
+  const otisk = JSON.stringify(d);
+  if (otisk === posledni) return;
+  posledni = otisk;
+  $('nazev').textContent = d.job.name;
+  $('tym').textContent = 'lead ' + d.job.lead + ' · team ' + d.job.team.join(', ')
+    + (d.job.reviewer ? ' · reviewer ' + d.job.reviewer : '');
+  const souhrn = $('souhrn'); souhrn.replaceChildren();
+  for (const s of ['waiting','open','working','done','rework']) {
+    const n = d.tasks.filter(u => u.status === s).length;
+    if (n) souhrn.append(el('span', 'pocet', `${s}: ${n}`));
+  }
+  const velke = $('velke'); velke.replaceChildren();
+  for (const [jm, popis] of [['scene','Assembled scene - test render'], ['blockout','Blockout from the camera']]) {
+    if (d.previews[jm]) {
+      const b = el('div', 'velky'); b.append(el('h2', null, popis), obrazek(jm, d.previews[jm], popis)); velke.append(b);
+      break;
+    }
+  }
+  if (d.assembly) {
+    const b = el('div', 'velky'); b.append(el('h2', null, 'Project assembly - full test'));
+    const pre = el('pre', null, d.assembly); pre.style.cssText = 'white-space:pre-wrap;font-size:12px;max-height:320px;overflow:auto;margin:0';
+    b.append(pre); velke.append(b);
+  }
+  const sl = $('sloupce'); sl.replaceChildren();
+  for (const jm of d.job.team) {
+    const o = el('div', 'osoba');
+    o.append(el('h3', null, jm + (jm === d.job.lead ? ' (lead)' : '')));
+    const moje = d.tasks.filter(u => u.who === jm);
+    if (!moje.length) o.append(el('div', 'slaby', 'no tasks yet'));
+    for (const u of moje) {
+      const k = el('div', 'ukol ' + u.status);
+      const hl = el('div', 'hl'); hl.append(el('span', null, u.id), el('span', 'stav', u.status)); k.append(hl);
+      k.append(el('div', 'slaby', u.what));
+      if (u.note) k.append(el('div', 'pozn', '↳ ' + u.note));
+      if (u.review && u.status === 'done') k.append(el('div', u.review === 'ok' ? 'ok' : 'slaby', 'review: ' + u.review));
+      if (u.check) {
+        if (u.check.errors.length) for (const c of u.check.errors) k.append(el('div', 'chyba', '✕ ' + c));
+        else k.append(el('div', 'ok', `check ok · ${u.check.summary}`));
+      }
+      if (u.preview) k.append(obrazek(u.id, u.preview, 'preview ' + u.id));
+      o.append(k);
+    }
+    sl.append(o);
+  }
+  const so = $('soubory'); so.replaceChildren();
+  for (const [f, je] of Object.entries(d.files)) so.append(el('span', je ? 'ok' : 'slaby', (je ? '✓ ' : '· ') + f));
+  const po = $('podpisy'); po.replaceChildren();
+  for (const x of d.signatures) po.append(el('div', x.ok ? 'ok' : 'chyba', (x.ok ? '✓ ' : '✕ ') + x.what + (x.text ? ': ' + x.text : '')));
+  const de = $('denik'); de.replaceChildren();
+  for (const r of d.log) de.append(el('li', null, r.replace(/ \| #[0-9a-f]+$/, '')));
+}
+nacti(); setInterval(nacti, 2000);
+</script>
+</body>
+</html>

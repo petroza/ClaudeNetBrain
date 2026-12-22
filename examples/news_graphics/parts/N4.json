@@ -1,0 +1,16 @@
+{
+  "template": "number_of_the_day.blend",
+  "texts": {
+    "TXT_title": "COLDEST NIGHT OF THE WINTER",
+    "TXT_number": "−14.6",
+    "TXT_caption": "°C at the Kvilda-Perla station",
+    "TXT_source": ""
+  },
+  "params": {
+    "bar": 0.0
+  },
+  "collections": {
+    "OPT_bar": false,
+    "OPT_source": false
+  }
+}

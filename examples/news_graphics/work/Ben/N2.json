@@ -1,0 +1,16 @@
+{
+  "template": "number_of_the_day.blend",
+  "texts": {
+    "TXT_title": "INFLATION, YEAR ON YEAR",
+    "TXT_number": "2.1 %",
+    "TXT_caption": "consumer price growth in November",
+    "TXT_source": "Source: Statistical Office"
+  },
+  "params": {
+    "bar": 0.0
+  },
+  "collections": {
+    "OPT_bar": false,
+    "OPT_source": true
+  }
+}
